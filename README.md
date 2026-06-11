@@ -1,3 +1,4 @@
+
 # AI Cruiser Control Prototype
 
 A simple GitHub-friendly prototype for your sound-routing study idea:
@@ -88,3 +89,6 @@ Later upgrades could include:
 - CSV export
 - a real audio graph model
 - network metrics for node and edge edits
+
+# AI_MAXPY
+ bf5ef91eb150af361add8050822f40ce691117a0
