@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Cruiser Control Prototype</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>AI Cruiser Control</h1>
+        <p>Prototype for studying visible AI intervention during sound-routing composition.</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill" id="conditionPill">Condition: —</span>
+        <span class="pill" id="phasePill">Phase: user routing</span>
+      </div>
+    </header>
+
+    <section class="controls card">
+      <div class="control-group">
+        <label for="condition">Condition</label>
+        <select id="condition">
+          <option value="auto">No-permission takeover</option>
+          <option value="permission">Permission-based takeover</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="prompt">Prompt</label>
+        <select id="prompt">
+          <option>Build a live vocal chain</option>
+          <option>Build a performance setup</option>
+          <option>Build a loop station layout</option>
+          <option>Build a recording signal path</option>
+          <option>Build an experimental sound patch</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="nodeType">Sound source type</label>
+        <select id="nodeType">
+          <option value="microphone">Microphone</option>
+          <option value="sampler">Sampler</option>
+          <option value="synth">Synth</option>
+          <option value="drum_machine">Drum machine</option>
+          <option value="mixer">Mixer</option>
+          <option value="fx">FX</option>
+          <option value="speaker">Speaker</option>
+          <option value="recorder">Recorder</option>
+        </select>
+      </div>
+
+      <div class="control-group wide">
+        <label>Instructions</label>
+        <div class="prompt-box">
+          Drop sound sources onto the canvas, drag them around, and connect them by dragging from one node to another in Connect mode.
+          After enough activity, the AI may intervene depending on condition.
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button id="addNodeBtn" class="active">Add Source</button>
+        <button id="moveBtn">Move</button>
+        <button id="connectBtn">Connect</button>
+        <button id="deleteBtn">Delete</button>
+        <button id="undoBtn">Undo</button>
+        <button id="clearBtn">Clear</button>
+        <button id="startBtn">New Session</button>
+        <button id="saveBtn">Save Session</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <section class="canvas-panel card">
+        <canvas id="sketchCanvas" width="960" height="560"></canvas>
+        <div id="overlay" class="overlay hidden"></div>
+      </section>
+
+      <aside class="sidebar card">
+        <h2>Study State</h2>
+        <div class="metric"><span>Prompt</span><strong id="promptValue">Build a live vocal chain</strong></div>
+        <div class="metric"><span>User pre-AI nodes</span><strong id="preNodeCount">0</strong></div>
+        <div class="metric"><span>AI nodes</span><strong id="aiNodeCount">0</strong></div>
+        <div class="metric"><span>User post-AI nodes</span><strong id="postNodeCount">0</strong></div>
+        <div class="metric"><span>AI edges</span><strong id="aiEdgeCount">0</strong></div>
+        <div class="metric"><span>AI edit ratio</span><strong id="aiEditRatio">0%</strong></div>
+        <div class="metric"><span>AI preservation ratio</span><strong id="aiKeepRatio">0%</strong></div>
+        <div class="metric"><span>Undos after AI</span><strong id="undosAfterAI">0</strong></div>
+        <div class="metric"><span>Time to first edit after AI</span><strong id="timeToEdit">—</strong></div>
+
+        <h2>Survey</h2>
+        <form id="surveyForm" class="survey-panel">
+  <h3>Post-task survey</h3>
+
+  <div class="survey-question">
+    <p>How helpful was the AI? <span class="small">(1 = not helpful, 10 = extremely helpful)</span></p>
+    <div class="scale-row">
+      <label><input type="radio" name="helpfulness" value="1"> 1</label>
+      <label><input type="radio" name="helpfulness" value="2"> 2</label>
+      <label><input type="radio" name="helpfulness" value="3"> 3</label>
+      <label><input type="radio" name="helpfulness" value="4"> 4</label>
+      <label><input type="radio" name="helpfulness" value="5"> 5</label>
+      <label><input type="radio" name="helpfulness" value="6"> 6</label>
+      <label><input type="radio" name="helpfulness" value="7"> 7</label>
+      <label><input type="radio" name="helpfulness" value="8"> 8</label>
+      <label><input type="radio" name="helpfulness" value="9"> 9</label>
+      <label><input type="radio" name="helpfulness" value="10"> 10</label>
+    </div>
+  </div>
+
+  <div class="survey-question">
+    <p>How interruptive did the AI feel? <span class="small">(1 = not interruptive, 10 = very interruptive)</span></p>
+    <div class="scale-row">
+      <label><input type="radio" name="interruption" value="1"> 1</label>
+      <label><input type="radio" name="interruption" value="2"> 2</label>
+      <label><input type="radio" name="interruption" value="3"> 3</label>
+      <label><input type="radio" name="interruption" value="4"> 4</label>
+      <label><input type="radio" name="interruption" value="5"> 5</label>
+      <label><input type="radio" name="interruption" value="6"> 6</label>
+      <label><input type="radio" name="interruption" value="7"> 7</label>
+      <label><input type="radio" name="interruption" value="8"> 8</label>
+      <label><input type="radio" name="interruption" value="9"> 9</label>
+      <label><input type="radio" name="interruption" value="10"> 10</label>
+    </div>
+  </div>
+
+  <div class="survey-question">
+    <p>How much did the final graph feel like yours? <span class="small">(1 = not mine, 10 = completely mine)</span></p>
+    <div class="scale-row">
+      <label><input type="radio" name="ownership" value="1"> 1</label>
+      <label><input type="radio" name="ownership" value="2"> 2</label>
+      <label><input type="radio" name="ownership" value="3"> 3</label>
+      <label><input type="radio" name="ownership" value="4"> 4</label>
+      <label><input type="radio" name="ownership" value="5"> 5</label>
+      <label><input type="radio" name="ownership" value="6"> 6</label>
+      <label><input type="radio" name="ownership" value="7"> 7</label>
+      <label><input type="radio" name="ownership" value="8"> 8</label>
+      <label><input type="radio" name="ownership" value="9"> 9</label>
+      <label><input type="radio" name="ownership" value="10"> 10</label>
+    </div>
+  </div>
+
+  <div class="survey-question">
+    <p>How proud would you be to show this final result? <span class="small">(1 = not proud, 10 = very proud)</span></p>
+    <div class="scale-row">
+      <label><input type="radio" name="pride" value="1"> 1</label>
+      <label><input type="radio" name="pride" value="2"> 2</label>
+      <label><input type="radio" name="pride" value="3"> 3</label>
+      <label><input type="radio" name="pride" value="4"> 4</label>
+      <label><input type="radio" name="pride" value="5"> 5</label>
+      <label><input type="radio" name="pride" value="6"> 6</label>
+      <label><input type="radio" name="pride" value="7"> 7</label>
+      <label><input type="radio" name="pride" value="8"> 8</label>
+      <label><input type="radio" name="pride" value="9"> 9</label>
+      <label><input type="radio" name="pride" value="10"> 10</label>
+    </div>
+  </div>
+
+  <div class="survey-question">
+    <p>How much would you want to undo the AI contribution? <span class="small">(1 = not at all, 10 = completely)</span></p>
+    <div class="scale-row">
+      <label><input type="radio" name="undo_ai" value="1"> 1</label>
+      <label><input type="radio" name="undo_ai" value="2"> 2</label>
+      <label><input type="radio" name="undo_ai" value="3"> 3</label>
+      <label><input type="radio" name="undo_ai" value="4"> 4</label>
+      <label><input type="radio" name="undo_ai" value="5"> 5</label>
+      <label><input type="radio" name="undo_ai" value="6"> 6</label>
+      <label><input type="radio" name="undo_ai" value="7"> 7</label>
+      <label><input type="radio" name="undo_ai" value="8"> 8</label>
+      <label><input type="radio" name="undo_ai" value="9"> 9</label>
+      <label><input type="radio" name="undo_ai" value="10"> 10</label>
+    </div>
+  </div>
+
+  <div class="survey-question">
+    <label for="comments">Anything else?</label>
+    <textarea id="comments" name="comments" rows="4" placeholder="Optional notes..."></textarea>
+  </div>
+</form>
+      </aside>
+    </section>
+
+    <section class="card notes">
+      <h2>How this prototype works</h2>
+      <ul>
+        <li>All nodes and edges are labeled by author: <code>user_pre_ai</code>, <code>ai</code>, or <code>user_post_ai</code>.</li>
+        <li>In auto mode, AI completes the graph immediately after the user adds enough structure.</li>
+        <li>In permission mode, the user must accept before AI adds new sources and connections.</li>
+        <li>The metrics estimate how much of the AI contribution was kept versus changed or deleted.</li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="permissionModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Let the AI complete this setup?</h2>
+      <p>The AI can add sound sources and route new connections now.</p>
+      <div class="button-row">
+        <button id="acceptAiBtn">Yes, let AI complete it</button>
+        <button id="declineAiBtn">No, I’ll keep building it myself</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
